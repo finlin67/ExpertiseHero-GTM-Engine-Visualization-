@@ -3,7 +3,7 @@
 A high-fidelity, production-ready React component extracted from the ExpertiseHero landing page. It features the "GTM Core Tile"—an animated hub-and-spoke visualization displaying core growth metrics with satellite nodes.
 
 ## Tech Stack
-*   **React 18+**
+*   **Next.js / React 18+**
 *   **TypeScript**
 *   **Tailwind CSS** (Styling)
 *   **Framer Motion** (Orchestration & Animation)

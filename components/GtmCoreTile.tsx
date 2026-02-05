@@ -1,5 +1,7 @@
+'use client';
+
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, Variants } from 'framer-motion';
 import { MessageSquare, TrendingUp, Lightbulb, Settings } from 'lucide-react';
 
 /**
@@ -173,41 +175,77 @@ export default function GtmCoreTile() {
   );
 }
 
+interface SatelliteNodeProps {
+  x: string;
+  y: string;
+  icon: React.ReactNode;
+  color: string;
+  label: string;
+  glowClass: string;
+  delay: number;
+}
+
 // Helper Component for the corner nodes
 function SatelliteNode({ 
   x, y, icon, color, label, glowClass, delay 
-}: { 
-  x: string, y: string, icon: React.ReactNode, color: string, label: string, glowClass: string, delay: number 
-}) {
+}: SatelliteNodeProps) {
+  
+  const containerVariants: Variants = {
+    hidden: { opacity: 0, scale: 0 },
+    visible: { 
+      opacity: 1, 
+      scale: 1,
+      transition: { delay, type: "spring", stiffness: 200 }
+    },
+    hover: { scale: 1.1 }
+  };
+
+  const tooltipVariants: Variants = {
+    visible: { opacity: 0, y: -10, scale: 0.95, pointerEvents: 'none' },
+    hover: { opacity: 1, y: 0, scale: 1, pointerEvents: 'auto' }
+  };
+
+  const bubbleVariants: Variants = {
+    hover: { backgroundColor: '#203c42' }
+  };
+
   return (
     <motion.div 
-      className={`absolute ${x} ${y} flex flex-col items-center group cursor-pointer`}
-      initial={{ opacity: 0, scale: 0 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay, type: "spring", stiffness: 200 }}
+      className={`absolute ${x} ${y} flex flex-col items-center justify-center cursor-pointer z-20 hover:z-30`}
+      initial="hidden"
+      animate="visible"
+      whileHover="hover"
+      whileTap="hover"
+      variants={containerVariants}
     >
       <motion.div 
         className={`w-14 h-14 rounded-xl bg-[#182f34] border border-opacity-50 flex items-center justify-center transition-colors ${glowClass}`}
         style={{ borderColor: color }}
+        // Continuous floating animation
         animate={{ y: [0, -8, 0] }}
         transition={{ 
-          duration: 4, 
-          repeat: Infinity, 
-          ease: "easeInOut",
-          delay: Math.random() * 2 // Randomize float start
+          y: {
+            duration: 4, 
+            repeat: Infinity, 
+            ease: "easeInOut",
+            delay: Math.random() * 2 
+          }
         }}
-        whileHover={{ scale: 1.15, backgroundColor: '#203c42' }}
+        variants={bubbleVariants}
       >
         {icon}
       </motion.div>
-      <motion.span 
-        className="mt-2 text-xs font-bold text-white bg-[#0a0f12]/90 px-2 py-1 rounded border border-[#224249]"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: delay + 0.5 }}
+
+      {/* Label Tooltip - Hidden by default, appears on hover */}
+      <motion.div 
+        className="absolute top-full mt-3 whitespace-nowrap"
+        variants={tooltipVariants}
+        transition={{ duration: 0.2 }}
       >
-        {label}
-      </motion.span>
+        <span className="text-xs font-bold text-white bg-[#0a0f12]/90 px-3 py-1.5 rounded-md border border-[#224249] shadow-xl backdrop-blur-md">
+          {label}
+        </span>
+      </motion.div>
     </motion.div>
   );
 }
